@@ -61,6 +61,10 @@ class CampaignDashboardPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 _RefreshError(error: viewModel.error!),
               ],
+              if (viewModel.alertError != null) ...[
+                const SizedBox(height: 8),
+                _AlertError(error: viewModel.alertError!),
+              ],
               const SizedBox(height: 24),
               Text(
                 'Active campaigns',
@@ -187,51 +191,59 @@ class _CampaignCard extends StatelessWidget {
         : 'HIGH FAILURE';
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        campaign.name,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      if (campaign.tenant case final tenant?) ...[
-                        const SizedBox(height: 3),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: campaign.status == CampaignStatus.highFailure
+            ? () => context.read<CampaignViewModel>().resendCampaignAlert(
+                campaign,
+              )
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          tenant,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
+                          campaign.name,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
+                        if (campaign.tenant case final tenant?) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            tenant,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                _StatusBadge(label: statusLabel, color: statusColor),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                _DeliveryStat(label: 'Sent', value: campaign.sent),
-                _DeliveryStat(label: 'Failed', value: campaign.failed),
-                _DeliveryStat(label: 'Pending', value: campaign.pending),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 8),
+                  _StatusBadge(label: statusLabel, color: statusColor),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  _DeliveryStat(label: 'Sent', value: campaign.sent),
+                  _DeliveryStat(label: 'Failed', value: campaign.failed),
+                  _DeliveryStat(label: 'Pending', value: campaign.pending),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -335,6 +347,20 @@ class _RefreshError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       'Refresh failed: $error',
+      style: TextStyle(color: Theme.of(context).colorScheme.error),
+    );
+  }
+}
+
+class _AlertError extends StatelessWidget {
+  const _AlertError({required this.error});
+
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Campaign alert unavailable: $error',
       style: TextStyle(color: Theme.of(context).colorScheme.error),
     );
   }
