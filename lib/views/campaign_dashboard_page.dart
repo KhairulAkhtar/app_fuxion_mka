@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:app_fuxion_mka/models/campaign.dart';
+import 'package:app_fuxion_mka/viewmodels/notification_preview_view_model.dart';
 import 'package:app_fuxion_mka/viewmodels/campaign_view_model.dart';
+import 'package:app_fuxion_mka/views/notification_preview_page.dart';
 
 class CampaignDashboardPage extends StatelessWidget {
   const CampaignDashboardPage({super.key});
@@ -20,6 +22,22 @@ class CampaignDashboardPage extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Preview push notification',
+            icon: const Icon(Icons.notifications_active_outlined),
+            onPressed: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => ChangeNotifierProvider(
+                    create: (_) => NotificationPreviewViewModel(),
+                    child: const NotificationPreviewPage(),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: viewModel.refreshCampaigns,

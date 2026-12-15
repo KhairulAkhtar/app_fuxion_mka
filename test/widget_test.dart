@@ -15,8 +15,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Campaign Monitor'), findsOneWidget);
-    expect(find.text('Latest campaign data'), findsOneWidget);
+    expect(find.text('Campaign health'), findsOneWidget);
     expect(find.text('Active campaigns'), findsOneWidget);
     expect(find.text('Year-End Launch'), findsOneWidget);
     expect(find.text('Weekly Newsletter'), findsOneWidget);
@@ -37,6 +36,22 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Early Access Invitation'), findsOneWidget);
+  });
+
+  testWidgets('push preview is reachable from the campaign dashboard', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(repository: CampaignRepository(cache: _MemoryCampaignCache())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Preview push notification'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Push notification preview'), findsOneWidget);
+    expect(find.text('A new season starts here'), findsOneWidget);
+    expect(find.text('EARLY ACCESS'), findsOneWidget);
   });
 }
 
