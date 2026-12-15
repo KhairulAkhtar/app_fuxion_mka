@@ -42,3 +42,7 @@ const mockCampaignsJson = '''
   }
 ]
 ''';
+
+class MockCampaignDataSource {
+  String get campaignsJson => mockCampaignsJson;
+}

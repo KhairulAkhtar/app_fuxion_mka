@@ -1,30 +1,49 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app_fuxion_mka/data/campaign_cache.dart';
 import 'package:app_fuxion_mka/main.dart';
+import 'package:app_fuxion_mka/models/campaign.dart';
+import 'package:app_fuxion_mka/repositories/campaign_repository.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('campaign dashboard displays mock campaign health', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(repository: CampaignRepository(cache: _MemoryCampaignCache())),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Campaign Monitor'), findsOneWidget);
+    expect(find.text('Latest campaign data'), findsOneWidget);
+    expect(find.text('Active campaigns'), findsOneWidget);
+    expect(find.text('Year-End Launch'), findsOneWidget);
+    expect(find.text('Weekly Newsletter'), findsOneWidget);
+    expect(find.text('Sent'), findsAtLeastNWidgets(1));
+    expect(find.text('Failed'), findsAtLeastNWidgets(1));
+    expect(find.text('Pending'), findsAtLeastNWidgets(1));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Customer Payment Reminder'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Customer Payment Reminder'), findsOneWidget);
+    expect(find.text('HIGH FAILURE'), findsAtLeastNWidgets(1));
+    await tester.scrollUntilVisible(
+      find.text('Early Access Invitation'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Early Access Invitation'), findsOneWidget);
   });
+}
+
+class _MemoryCampaignCache implements CampaignCache {
+  @override
+  Future<List<Campaign>?> readCampaigns() async => null;
+
+  @override
+  Future<void> writeCampaigns(List<Campaign> campaigns) async {}
 }

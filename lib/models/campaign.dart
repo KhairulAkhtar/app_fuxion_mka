@@ -4,6 +4,7 @@ class Campaign {
   const Campaign({
     required this.id,
     required this.name,
+    this.tenant,
     required this.sent,
     required this.failed,
     required this.pending,
@@ -13,6 +14,7 @@ class Campaign {
 
   final String id;
   final String name;
+  final String? tenant;
   final int sent;
   final int failed;
   final int pending;
@@ -27,6 +29,7 @@ class Campaign {
     return Campaign(
       id: json['id'] as String,
       name: json['name'] as String,
+      tenant: json['tenant'] as String?,
       sent: json['sent'] as int,
       failed: json['failed'] as int,
       pending: json['pending'] as int,
@@ -35,10 +38,26 @@ class Campaign {
     );
   }
 
+  static List<Campaign> listFromJson(Object? json) {
+    if (json is! List) {
+      throw const FormatException('Campaign JSON must contain a list');
+    }
+
+    return json
+        .map((item) {
+          if (item is! Map<String, dynamic>) {
+            throw const FormatException('Campaign JSON item must be an object');
+          }
+          return Campaign.fromJson(item);
+        })
+        .toList(growable: false);
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
+      if (tenant != null) 'tenant': tenant,
       'sent': sent,
       'failed': failed,
       'pending': pending,

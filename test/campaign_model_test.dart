@@ -7,6 +7,7 @@ void main() {
       final campaign = Campaign(
         id: 'campaign-1',
         name: 'Summer Launch',
+        tenant: 'Company A',
         sent: 850,
         failed: 100,
         pending: 50,
@@ -18,6 +19,7 @@ void main() {
 
       expect(decoded.id, campaign.id);
       expect(decoded.name, campaign.name);
+      expect(decoded.tenant, campaign.tenant);
       expect(decoded.sent, campaign.sent);
       expect(decoded.failed, campaign.failed);
       expect(decoded.pending, campaign.pending);
